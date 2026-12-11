@@ -13,23 +13,29 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Select } from '@/components/ui/Select';
 
 const initialForm = {
-  name: '', email: '', company: '', projectType: CONTACT_PROJECT_TYPES[0] as string, budget: '', message: '',
+  name: '', email: '', phone: '', company: '', projectType: CONTACT_PROJECT_TYPES[0] as string, budget: '', message: '',
 };
 
-type FieldName = 'name' | 'email' | 'message';
+type FieldName = 'name' | 'email' | 'phone' | 'message';
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const fieldLabel = 'mb-1.5 block text-[0.85rem] font-semibold text-foreground';
+const fieldHint = 'mt-1.5 text-[0.8rem] text-muted';
 const fieldError = 'mt-1.5 text-[0.85rem] font-medium text-danger';
 
 /** Order matters: the first invalid field in this order receives focus. */
-const FIELD_ORDER: FieldName[] = ['name', 'email', 'message'];
+const FIELD_ORDER: FieldName[] = ['name', 'email', 'phone', 'message'];
 
 function validate(form: typeof initialForm): FieldErrors {
   const errors: FieldErrors = {};
   if (!form.name.trim()) errors.name = 'Enter your name.';
   if (!form.email.trim()) errors.email = 'Enter your work email address.';
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = 'Enter a valid email address, for example name@company.com.';
+  // Phone / WhatsApp is optional, but if provided it should look like a real number.
+  if (form.phone.trim()) {
+    const digits = form.phone.replace(/\D/g, '');
+    if (digits.length < 7 || digits.length > 15) errors.phone = 'Enter a valid phone or WhatsApp number, or leave this blank.';
+  }
   if (!form.message.trim()) errors.message = 'Describe your project so we can review it.';
   return errors;
 }
@@ -43,6 +49,7 @@ export default function ContactForm() {
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const shouldRefocusName = useRef(false);
@@ -76,7 +83,7 @@ export default function ContactForm() {
       setErrorMsg('');
       setState('error');
       const first = FIELD_ORDER.find(k => found[k]);
-      if (first) ({ name: nameRef, email: emailRef, message: messageRef })[first].current?.focus();
+      if (first) ({ name: nameRef, email: emailRef, phone: phoneRef, message: messageRef })[first].current?.focus();
       return;
     }
     setState('loading');
@@ -165,9 +172,29 @@ export default function ContactForm() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="contact-company" className={fieldLabel}>Company / Organization</label>
-            <Input id="contact-company" type="text" value={form.company} onChange={set('company')} placeholder="Acme Inc." autoComplete="organization" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="contact-company" className={fieldLabel}>Company / Organization</label>
+              <Input id="contact-company" type="text" value={form.company} onChange={set('company')} placeholder="Acme Inc." autoComplete="organization" />
+            </div>
+            <div>
+              <label htmlFor="contact-phone" className={fieldLabel}>Phone / WhatsApp</label>
+              <Input
+                ref={phoneRef}
+                id="contact-phone"
+                type="tel"
+                inputMode="tel"
+                value={form.phone}
+                onChange={set('phone')}
+                placeholder="+1 555 123 4567"
+                autoComplete="tel"
+                aria-invalid={errors.phone ? true : undefined}
+                aria-describedby={errors.phone ? 'contact-phone-error' : 'contact-phone-hint'}
+              />
+              {errors.phone
+                ? <p id="contact-phone-error" className={fieldError}>{errors.phone}</p>
+                : <p id="contact-phone-hint" className={fieldHint}>Optional — add it if you&apos;d prefer we reach you by call or WhatsApp.</p>}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
