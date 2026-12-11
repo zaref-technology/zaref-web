@@ -4,6 +4,7 @@ export interface Message {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   projectType?: string;
   budget?: string;
@@ -17,6 +18,7 @@ export interface Message {
 export type MessageInput = {
   name: string;
   email: string;
+  phone?: string;
   company?: string;
   projectType?: string;
   budget?: string;

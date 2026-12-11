@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Inbox, User, Mail, Calendar, Trash2, Reply, ChevronDown, Loader2,
+  Inbox, User, Mail, Phone, MessageCircle, Calendar, Trash2, Reply, ChevronDown, Loader2,
 } from 'lucide-react';
 import { listMessages, markMessageRead, deleteMessage } from '@/services/messages.service';
 import type { Message } from '@/types/message';
@@ -161,6 +161,11 @@ export default function MessagesPage() {
                     <span style={{ fontSize: '0.8rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
                       <Mail size={11} /> {msg.email}
                     </span>
+                    {msg.phone && (
+                      <span style={{ fontSize: '0.8rem', color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
+                        <Phone size={11} /> {msg.phone}
+                      </span>
+                    )}
                     {!msg.read && (
                       <span style={{ padding: '0.1rem 0.5rem', background: 'rgba(37,99,235,0.12)', color: 'var(--primary-light)', borderRadius: '999px', fontSize: '0.68rem', fontWeight: 700 }}>
                         NEW
@@ -217,6 +222,28 @@ export default function MessagesPage() {
                       >
                         <Reply size={14} /> Reply
                       </a>
+                      {msg.phone && (
+                        <a
+                          href={`https://wa.me/${msg.phone.replace(/\D/g, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            textDecoration: 'none',
+                            padding: '0.55rem 1.25rem',
+                            background: 'rgba(37,211,102,0.1)',
+                            border: '1px solid rgba(37,211,102,0.35)',
+                            borderRadius: '0.65rem',
+                            color: '#128c3e',
+                            fontSize: '0.875rem',
+                            fontWeight: 600,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.4rem',
+                          }}
+                        >
+                          <MessageCircle size={14} /> WhatsApp
+                        </a>
+                      )}
                       <button
                         onClick={() => handleDelete(msg.id)}
                         disabled={deleting === msg.id}
