@@ -14,17 +14,9 @@ export default function MessagesPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const [filter, setFilter]     = useState<'all' | 'unread' | 'read'>('all');
 
-  const fetchMessages = async () => {
-    try {
-      setMessages(await listMessages());
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchMessages(); }, []);
+  useEffect(() => {
+    listMessages().then(setMessages).catch(console.error).finally(() => setLoading(false));
+  }, []);
 
   const handleExpand = async (msg: Message) => {
     setExpanded(prev => prev === msg.id ? null : msg.id);
@@ -70,7 +62,7 @@ export default function MessagesPage() {
       </div>
 
       {/* Filter Tabs */}
-      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
+      <div className="admin-tabs" style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.5rem' }}>
         {(['all', 'unread', 'read'] as const).map(tab => (
           <button
             key={tab}
@@ -127,6 +119,16 @@ export default function MessagesPage() {
             >
               {/* Message Header */}
               <div
+                className="admin-message"
+                role="button"
+                tabIndex={0}
+                aria-expanded={expanded === msg.id}
+                onKeyDown={event => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    handleExpand(msg);
+                  }
+                }}
                 onClick={() => handleExpand(msg)}
                 style={{
                   display: 'flex', alignItems: 'center',
@@ -145,7 +147,7 @@ export default function MessagesPage() {
                 }} />
 
                 {/* Avatar */}
-                <div style={{
+                <div className="admin-avatar" style={{
                   width: '38px', height: '38px', borderRadius: '50%',
                   background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -214,7 +216,7 @@ export default function MessagesPage() {
                     </div>
 
                     {/* Actions */}
-                    <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <div className="admin-actions" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
                       <a
                         href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject || '')}`}
                         className="btn-primary"

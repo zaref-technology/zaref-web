@@ -1,6 +1,6 @@
 import {
-  collection, getDocs, addDoc, updateDoc, deleteDoc, doc,
-  orderBy, query, limit as fsLimit, where, serverTimestamp, type QueryConstraint,
+  collection, getDocs, updateDoc, deleteDoc, doc,
+  orderBy, query, limit as fsLimit, where, type QueryConstraint,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Message, MessageInput } from '@/types/message';
@@ -35,13 +35,11 @@ export async function deleteMessage(id: string): Promise<void> {
   await deleteDoc(doc(db, COLLECTION, id));
 }
 
-/** Submits a public contact-form message. Computes a subject line from the project type + company. */
 export async function submitMessage(data: MessageInput): Promise<void> {
-  const subject = `${data.projectType ?? 'General Inquiry'}${data.company ? ` — ${data.company}` : ''}`;
-  await addDoc(collection(db, COLLECTION), {
-    ...data,
-    subject,
-    read: false,
-    createdAt: serverTimestamp(),
+  const response = await fetch('/api/enquiries', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
   });
+  if (!response.ok) throw new Error('Enquiry could not be saved.');
 }

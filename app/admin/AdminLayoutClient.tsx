@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { AuthProvider } from '@/app/context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -12,17 +12,28 @@ function AdminShell({ children }: { children: React.ReactNode }) {
   const isLoginPage = pathname === '/admin/login';
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Close sidebar on route change (mobile nav)
-  useEffect(() => { setSidebarOpen(false); }, [pathname]);
+  const menu = useRef<HTMLButtonElement>(null);
 
   // Prevent body scroll when sidebar is open on mobile
   useEffect(() => {
-    if (sidebarOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => { document.body.style.overflow = ''; };
+    if (!sidebarOpen) return;
+    const desktop = window.matchMedia('(min-width: 961px)');
+    const close = () => setSidebarOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        close();
+        menu.current?.focus();
+      }
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    desktop.addEventListener('change', close);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.body.style.overflow = previous;
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('keydown', escape);
+    };
   }, [sidebarOpen]);
 
   if (isLoginPage) return <>{children}</>;
@@ -51,12 +62,38 @@ function AdminShell({ children }: { children: React.ReactNode }) {
           margin-left: 260px;
           min-height: 100vh;
           padding: 2.5rem;
-          overflow-x: hidden;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        .admin-main :is(input, textarea, select), .admin-main form div {
+          min-width: 0;
+        }
+        .admin-main .card:hover { transform: none; }
+        .admin-close { display: none; }
+        .admin-main :focus { scroll-margin-top: 76px; }
+        @media (max-width: 960px) {
+          .admin-close {
+            display: grid;
+            place-items: center;
+            position: absolute;
+            top: 18px;
+            right: 8px;
+            width: 44px;
+            height: 44px;
+          }
+          .admin-sidebar:not(.sidebar-open) { visibility: hidden; }
+          .admin-main :is(input, textarea, select) { font-size: 16px !important; }
+          .admin-main :is(.btn-primary, .admin-actions a, .admin-actions button, .admin-tabs button),
+          .admin-mobile-header button, .admin-sidebar button {
+            min-height: 44px;
+            min-width: 44px;
+            justify-content: center;
+          }
         }
         .admin-mobile-header {
           display: none;
         }
-        @media (max-width: 768px) {
+        @media (max-width: 960px) {
           .admin-sidebar {
             transform: translateX(-100%);
           }
@@ -90,6 +127,16 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 
         /* Responsive grids inside admin pages */
         @media (max-width: 640px) {
+          .admin-main .card:not(.admin-projects-grid > *) { padding: 1rem !important; }
+          .admin-heading, .admin-actions, .admin-tabs { flex-wrap: wrap; }
+          .admin-heading > a, .admin-actions { width: 100%; }
+          .admin-actions { justify-content: flex-end; }
+          .admin-tabs button { flex: 1; padding-inline: .4rem !important; }
+          .admin-message { padding: .85rem !important; gap: .5rem !important; }
+          .admin-avatar { display: none !important; }
+          .admin-recent > div { flex-direction: column; align-items: stretch !important; gap: .5rem; }
+          .admin-recent > div > span { margin-left: 0 !important; }
+          .admin-main .admin-form-row > * { min-width: 0; }
           .admin-stats-grid {
             grid-template-columns: 1fr 1fr !important;
           }
@@ -132,6 +179,9 @@ function AdminShell({ children }: { children: React.ReactNode }) {
             justifyContent: 'center',
             transition: 'all 0.2s',
           }}
+          ref={menu}
+          aria-expanded={sidebarOpen}
+          aria-controls="admin-nav"
           aria-label="Toggle sidebar"
         >
           {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
@@ -148,12 +198,12 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--background)' }}>
         {/* Sidebar */}
-        <div className={`admin-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <div id="admin-nav" className={`admin-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
           <AdminSidebar onClose={() => setSidebarOpen(false)} />
         </div>
 
         {/* Main Content */}
-        <main className="admin-main" style={{ flex: 1 }}>
+        <main inert={sidebarOpen} className="admin-main" style={{ flex: 1 }}>
           {children}
         </main>
       </div>
@@ -164,7 +214,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
 export default function AdminLayoutClient({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
-      <AdminShell>{children}</AdminShell>
+      <AdminShell key={usePathname()}>{children}</AdminShell>
     </AuthProvider>
   );
 }

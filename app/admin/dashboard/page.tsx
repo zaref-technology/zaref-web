@@ -148,7 +148,7 @@ export default function DashboardPage() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             {recent.map(msg => (
-              <Link key={msg.id} href="/admin/messages" style={{ textDecoration: 'none' }}>
+              <Link key={msg.id} className="admin-recent" href="/admin/messages" style={{ textDecoration: 'none' }}>
                 <div style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   padding: '0.85rem 1rem',
@@ -169,7 +169,7 @@ export default function DashboardPage() {
                       <User size={14} color="#fff" />
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem' }}>
                         {!msg.read && <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--primary)', flexShrink: 0, display: 'inline-block' }} />}
                         <span style={{ fontWeight: 700, color: 'var(--foreground)', fontSize: '0.9rem' }}>{msg.name}</span>
                         <span style={{ color: 'var(--muted)', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>

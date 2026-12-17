@@ -44,7 +44,7 @@ export default function TestimonialsAdminPage() {
   return (
     <div>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
+      <div className="admin-heading" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 style={{ fontSize: 'clamp(1.4rem, 4vw, 1.9rem)', fontWeight: 800, color: 'var(--foreground)', margin: '0 0 0.35rem' }}>Testimonials</h1>
           <p style={{ color: 'var(--muted)', margin: 0, fontSize: '0.9rem' }}>
@@ -101,7 +101,7 @@ export default function TestimonialsAdminPage() {
 
               {/* Info */}
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
                   <span style={{ fontWeight: 700, color: 'var(--foreground)', fontSize: '0.95rem' }}>{t.name}</span>
                   <span style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>
                     {[t.role, t.company].filter(Boolean).join(' · ')}
@@ -119,7 +119,7 @@ export default function TestimonialsAdminPage() {
               </div>
 
               {/* Actions */}
-              <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
+              <div className="admin-actions" style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
                 <Link
                   href={`/admin/testimonials/${t.id}/edit`}
                   style={{ padding: '0.45rem 0.9rem', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: '0.6rem', color: 'var(--foreground)', fontSize: '0.82rem', fontWeight: 600, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.3rem', transition: 'all 0.2s' }}

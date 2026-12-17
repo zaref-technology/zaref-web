@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
@@ -14,9 +15,6 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError]       = useState('');
   const [busy, setBusy]         = useState(false);
-  const [mounted, setMounted]   = useState(false);
-
-  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     if (!loading && user) router.replace('/admin/dashboard');
@@ -44,7 +42,7 @@ function LoginForm() {
     border: '1.5px solid rgba(255,255,255,0.12)',
     borderRadius: '0.75rem',
     color: '#f1f5f9',
-    fontSize: '0.975rem',
+    fontSize: '1rem',
     outline: 'none',
     fontFamily: 'inherit',
     backdropFilter: 'blur(4px)',
@@ -60,13 +58,13 @@ function LoginForm() {
       background: 'linear-gradient(135deg, #0a0a0f 0%, #111827 50%, #0d1117 100%)',
       position: 'relative',
       overflow: 'hidden',
-      padding: '2rem',
+      padding: 'clamp(1rem, 4vw, 2rem)',
     }}>
       {/* Animated background blobs */}
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-        <div style={{ position: 'absolute', width: '500px', height: '500px', borderRadius: '50%', background: 'rgba(37,99,235,0.15)', filter: 'blur(80px)', top: '-150px', left: '-150px', animation: mounted ? 'float1 8s ease-in-out infinite' : 'none' }} />
-        <div style={{ position: 'absolute', width: '400px', height: '400px', borderRadius: '50%', background: 'rgba(124,58,237,0.12)', filter: 'blur(80px)', bottom: '-100px', right: '-100px', animation: mounted ? 'float2 10s ease-in-out infinite' : 'none' }} />
-        <div style={{ position: 'absolute', width: '300px', height: '300px', borderRadius: '50%', background: 'rgba(5,150,105,0.1)', filter: 'blur(60px)', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', animation: mounted ? 'float3 12s ease-in-out infinite' : 'none' }} />
+        <div style={{ position: 'absolute', width: '500px', height: '500px', borderRadius: '50%', background: 'rgba(37,99,235,0.15)', filter: 'blur(80px)', top: '-150px', left: '-150px', animation: 'float1 8s ease-in-out infinite' }} />
+        <div style={{ position: 'absolute', width: '400px', height: '400px', borderRadius: '50%', background: 'rgba(124,58,237,0.12)', filter: 'blur(80px)', bottom: '-100px', right: '-100px', animation: 'float2 10s ease-in-out infinite' }} />
+        <div style={{ position: 'absolute', width: '300px', height: '300px', borderRadius: '50%', background: 'rgba(5,150,105,0.1)', filter: 'blur(60px)', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', animation: 'float3 12s ease-in-out infinite' }} />
       </div>
       <style>{`
         @keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,30px)} }
@@ -86,7 +84,7 @@ function LoginForm() {
         backdropFilter: 'blur(20px)',
         border: '1px solid rgba(255,255,255,0.1)',
         borderRadius: '1.5rem',
-        padding: '2.5rem',
+        padding: 'clamp(1.25rem, 6vw, 2.5rem)',
         boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
       }}>
         {/* Logo */}
@@ -194,9 +192,9 @@ function LoginForm() {
         </form>
 
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
-          <a href="/" style={{ color: '#64748b', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }}>
+          <Link href="/" style={{ color: '#64748b', fontSize: '0.85rem', textDecoration: 'none', transition: 'color 0.2s' }}>
             ← Back to portfolio
-          </a>
+          </Link>
         </div>
       </div>
     </div>
