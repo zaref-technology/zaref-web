@@ -17,7 +17,7 @@ import {
   Layers,
   Quote,
   Settings,
-  Package,
+  Package, Send, X,
 } from 'lucide-react';
 
 const navItems = [
@@ -27,6 +27,7 @@ const navItems = [
   { href: '/admin/services',     label: 'Services',     Icon: Layers          },
   { href: '/admin/testimonials', label: 'Testimonials', Icon: Quote           },
   { href: '/admin/messages',     label: 'Messages',     Icon: MessageSquare   },
+  { href: '/admin/telegram',     label: 'Telegram',     Icon: Send            },
   { href: '/admin/settings',     label: 'Site Settings',Icon: Settings        },
 ];
 
@@ -52,13 +53,16 @@ export default function AdminSidebar({ onClose }: AdminSidebarProps) {
     <aside style={{
       width: '260px',
       height: '100%',
-      minHeight: '100vh',
+      overscrollBehavior: 'contain',
       background: 'var(--surface)',
       borderRight: '1px solid var(--border)',
       display: 'flex',
       flexDirection: 'column',
       overflowY: 'auto',
     }}>
+      <button className="admin-close" type="button" onClick={onClose} aria-label="Close menu">
+        <X size={20} />
+      </button>
       {/* Logo */}
       <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>

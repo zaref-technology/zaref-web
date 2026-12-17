@@ -1,3 +1,4 @@
+import { adminToken } from '@/lib/admin-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 
@@ -21,24 +22,7 @@ async function isAuthorized(request: NextRequest): Promise<boolean> {
   const secret = process.env.REVALIDATE_SECRET;
   if (secret && request.headers.get('x-revalidate-secret') === secret) return true;
 
-  const header = request.headers.get('authorization') ?? '';
-  const idToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-  if (!idToken || !apiKey) return false;
-
-  try {
-    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ idToken }),
-      cache: 'no-store',
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    return Array.isArray(data.users) && data.users.length > 0;
-  } catch {
-    return false;
-  }
+  return Boolean(await adminToken(request));
 }
 
 /**
