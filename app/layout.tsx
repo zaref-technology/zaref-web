@@ -5,7 +5,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import ClientLayout from "@/components/ClientLayout";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { SITE_URL, SITE_NAME } from "@/constants/site";
+import { DEFAULT_OG_IMAGES, SITE_URL, SITE_NAME } from "@/constants/site";
 import { getSiteSettings } from "@/services/settings.service";
 import { siteJsonLd } from "@/lib/structured-data";
 
@@ -36,13 +36,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: homeTitle,
     description: homeDescription,
-    images: ["/opengraph-image"],
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
     title: homeTitle,
     description: homeDescription,
-    images: ["/opengraph-image"],
+    images: DEFAULT_OG_IMAGES,
   },
   robots: {
     index: true,

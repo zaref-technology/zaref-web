@@ -23,7 +23,11 @@ const nextConfig: NextConfig = {
       // A Firestore document ID (20 alphanumeric chars, never contains a hyphen like a real
       // slug does) under /work is handed to the legacy ID→slug redirect handler, which issues a
       // single 308 to /work/{slug} for published projects and a 404 otherwise.
-      beforeFiles: [{ source: "/work/:id([A-Za-z0-9]{20})", destination: "/portfolio/:id" }],
+      beforeFiles: [
+        { source: "/work/:id([A-Za-z0-9]{20})", destination: "/portfolio/:id" },
+        // Keep the old image URL working for previously shared links.
+        { source: "/opengraph-image", destination: "/opengraph-image.jpg" },
+      ],
     };
   },
   async headers() {
